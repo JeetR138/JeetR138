@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="266" viewBox="0 0 880 266" role="img" aria-label="Toolbox as stack.toml. ai_and_automation: llms, genai, nlp, prompt-eng, workflow-automation, api-integration, claude-api, groq, whisper-stt. vision_and_ml: yolov8, object-detection, scikit-learn, neat, pandas. languages: python, javascript, sql, html/css. backend_and_tools: fastapi, node.js, express, mysql, sqlite, sqlalchemy, react-19, vite, streamlit, pygame, docker, joblib, git.">
+  <title>Toolbox as stack.toml. ai_and_automation: llms, genai, nlp, prompt-eng, workflow-automation, api-integration, claude-api, groq, whisper-stt. vision_and_ml: yolov8, object-detection, scikit-learn, neat, pandas. languages: python, javascript, sql, html/css. backend_and_tools: fastapi, node.js, express, mysql, sqlite, sqlalchemy, react-19, vite, streamlit, pygame, docker, joblib, git.</title>
+  <style>
+  .s { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+  .m { font-family: 'JetBrains Mono', 'Cascadia Code', 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace; }
+  .k { animation: on .04s ease-out both; }
+  .f { animation: up .85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fs { animation: up-sm .75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 1.1s ease-out both; }
+  .b { animation: on .04s both, blink 1.05s steps(1) infinite; }
+  .p { animation: pulse 2.6s ease-in-out infinite; }
+  @keyframes on { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes up-sm { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+  }
+  </style>
+  <g class="f" style="animation-delay:3.20s">
+    <rect x="0.5" y="0.5" width="879" height="265" rx="10" fill="#0e1116" stroke="#262c36"/>
+    <path d="M0.5 38V10.5A10 10 0 0 1 10.5 0.5H869.5A10 10 0 0 1 879.5 10.5V38Z" fill="#161a22"/><line x1="0.5" y1="38" x2="879.5" y2="38" stroke="#262c36"/>
+
+    <rect class="p" x="20" y="15" width="8" height="8" rx="2" fill="#f97932"/>
+    <text x="36" y="23.5" class="m" font-size="12" fill="#b8c0cc">stack.toml</text>
+    <text x="860" y="23.5" class="m" font-size="11.5" fill="#4e5663" text-anchor="end">TOML</text>
+
+    <g class="fs" style="animation-delay:3.55s"><text x="30" y="74" class="m" font-size="12.2" font-weight="600" fill="#f97932">[ai_and_automation]</text></g>
+  <g class="fs" style="animation-delay:3.77s"><text x="30" y="97" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">core </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;llms&quot;, &quot;genai&quot;, &quot;nlp&quot;, &quot;prompt-eng&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:3.99s"><text x="30" y="120" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">apis </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;claude-api&quot;, &quot;groq&quot;, &quot;whisper-stt&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:4.21s"><text x="30" y="143" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">work </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;workflow-automation&quot;, &quot;integration&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:4.43s"><text x="30" y="180" class="m" font-size="12.2" font-weight="600" fill="#f97932">[vision_and_ml]</text></g>
+  <g class="fs" style="animation-delay:4.65s"><text x="30" y="203" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">cv   </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;yolov8&quot;, &quot;object-detection&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:4.87s"><text x="30" y="226" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">ml   </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;scikit-learn&quot;, &quot;neat&quot;, &quot;pandas&quot;]</tspan></text></g>
+    <line class="draw" style="animation-delay:3.75s" x1="444" y1="58" x2="444" y2="242" stroke="#1e242e"/>
+    <g class="fs" style="animation-delay:4.15s"><text x="468" y="74" class="m" font-size="12.2" font-weight="600" fill="#f97932">[languages]</text></g>
+  <g class="fs" style="animation-delay:4.37s"><text x="468" y="97" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">code </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;python&quot;, &quot;javascript&quot;, &quot;sql&quot;, &quot;html/css&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:4.59s"><text x="468" y="134" class="m" font-size="12.2" font-weight="600" fill="#f97932">[backend_and_tools]</text></g>
+  <g class="fs" style="animation-delay:4.81s"><text x="468" y="157" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">apis </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;fastapi&quot;, &quot;node.js&quot;, &quot;express&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:5.03s"><text x="468" y="180" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">data </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;mysql&quot;, &quot;sqlite&quot;, &quot;sqlalchemy&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:5.25s"><text x="468" y="203" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">ui   </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;react-19&quot;, &quot;vite&quot;, &quot;streamlit&quot;, &quot;pygame&quot;]</tspan></text></g>
+  <g class="fs" style="animation-delay:5.47s"><text x="468" y="226" class="m" font-size="11.4" xml:space="preserve"><tspan fill="#9fb1c8">ops  </tspan><tspan fill="#727b89">= </tspan><tspan fill="#a8c7a3">[&quot;docker&quot;, &quot;joblib&quot;, &quot;git&quot;]</tspan></text></g>
+    <rect class="b" x="706" y="216" width="6" height="12" fill="#f97932" style="animation-delay:5.60s,5.60s"/>
+  </g>
+</svg>

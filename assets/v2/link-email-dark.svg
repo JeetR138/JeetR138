@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="291" height="36" viewBox="0 0 291 36" role="img" aria-label="jeet.khimchand.rathod@gmail.com">
+  <title>jeet.khimchand.rathod@gmail.com</title>
+  <style>
+  .s { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+  .m { font-family: 'JetBrains Mono', 'Cascadia Code', 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace; }
+  .k { animation: on .04s ease-out both; }
+  .f { animation: up .85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fs { animation: up-sm .75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 1.1s ease-out both; }
+  .b { animation: on .04s both, blink 1.05s steps(1) infinite; }
+  .p { animation: pulse 2.6s ease-in-out infinite; }
+  @keyframes on { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes up-sm { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+  }
+  </style>
+  <g class="f" style="animation-delay:1.05s">
+    <rect x="0.5" y="0.5" width="290" height="35" rx="8" fill="#161a22" stroke="#262c36"/>
+    <rect x="11.5" y="12.5" width="15" height="11" rx="2" fill="none" stroke="#f97932" stroke-width="1.35"/><path d="M12 13.5 L19 18.5 L26 13.5" fill="none" stroke="#f97932" stroke-width="1.35" stroke-linejoin="round"/>
+    <text x="35" y="22.2" class="m" font-size="12" fill="#e6eaf0">jeet.khimchand.rathod@gmail.com</text>
+    <path d="M271 22 L278 15 M273 15 H278 V20" fill="none" stroke="#727b89" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

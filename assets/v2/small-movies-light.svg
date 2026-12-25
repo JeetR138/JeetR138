@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="434" height="102" viewBox="0 0 434 102" role="img" aria-label="Movie Recommender: Content-based top-5 recommendations using cosine similarity. (python · pandas)">
+  <title>Movie Recommender: Content-based top-5 recommendations using cosine similarity. (python · pandas)</title>
+  <style>
+  .s { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+  .m { font-family: 'JetBrains Mono', 'Cascadia Code', 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace; }
+  .k { animation: on .04s ease-out both; }
+  .f { animation: up .85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fs { animation: up-sm .75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 1.1s ease-out both; }
+  .b { animation: on .04s both, blink 1.05s steps(1) infinite; }
+  .p { animation: pulse 2.6s ease-in-out infinite; }
+  @keyframes on { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes up-sm { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+  }
+  </style>
+  <g class="f" style="animation-delay:3.05s">
+    <rect x="0.5" y="0.5" width="433" height="101" rx="10" fill="#ffffff" stroke="#dce1e7"/>
+    <g class="fs" style="animation-delay:3.23s">
+      <text x="22" y="34" class="s" font-size="15.5" font-weight="650" fill="#161a20">Movie Recommender</text>
+      <text x="414" y="33" class="m" font-size="11" fill="#d95816" text-anchor="end">★ 2</text>
+    </g>
+    <g class="fs" style="animation-delay:3.39s">
+      <text x="22" y="57" class="s" font-size="13" fill="#434b57">Content-based top-5 recommendations using cosine similarity.</text>
+    </g>
+    <g class="fs" style="animation-delay:3.55s">
+      <text x="22" y="80" class="m" font-size="10.8" fill="#66707f">python · pandas</text>
+    </g>
+  </g>
+</svg>
