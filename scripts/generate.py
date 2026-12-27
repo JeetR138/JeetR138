@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v5"
+ASSETS = ROOT / "assets" / "v6"
 
 # Crisp 8x8 pixel section icons matching the T-Rex visual language
 PIXEL_ICONS = {
@@ -74,23 +74,30 @@ def pixel_grid(pattern: list[str], color: str, px: float, x0: float, y0: float) 
                 )
     return f'<g shape-rendering="crispEdges">{"".join(rects)}</g>'
 
-# Crisp 16x15 pixel T-Rex silhouette facing right (matching avatar)
+# Exact 21x22 pixel T-Rex silhouette extracted directly from Jeet's avatar
 TREX_PIXELS = [
-    "        ######  ",
-    "       ##E##### ",
-    "       ######## ",
-    "       ######## ",
-    "       #####    ",
-    "       #######  ",
-    "#     ####      ",
-    "#    ######     ",
-    "##  ########    ",
-    " ########## #   ",
-    "  ########      ",
-    "   ######       ",
-    "    ##  #       ",
-    "    #   #       ",
-    "    ##  ##      ",
+    "            ######## ",
+    "           ##E#######",
+    "           ##########",
+    "           ##########",
+    "           ##########",
+    "           #####     ",
+    "           ########  ",
+    "#         #####      ",
+    "#       #######      ",
+    "##     ##########    ",
+    "###   ######### #    ",
+    "###############      ",
+    "###############      ",
+    " ##############      ",
+    "  ############       ",
+    "   ##########        ",
+    "    ########         ",
+    "    ########         ",
+    "     ###  ##         ",
+    "     ##    #         ",
+    "     #     #         ",
+    "     ##    ##        ",
 ]
 
 
@@ -350,7 +357,7 @@ def render_hero(theme: str) -> str:
   <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
   <g class="trex-hero">
-    {trex_sprite(t["accent"], "#ffffff", px=2.3, x0=286, y0=72)}
+    {trex_sprite(t["accent"], "#ffffff", px=1.65, x0=286, y0=71)}
   </g>
   {role_svg}
 
@@ -634,17 +641,42 @@ def render_stack(theme: str) -> str:
 
 def render_footer(theme: str) -> str:
     t = THEMES[theme]
-    w, h = 880, 92
+    w, h = 880, 108
     alt = f"Jeet Rathod — AI Engineer. {EMAIL}."
     ground = "#5c4a3e" if theme == "dark" else "#a8988d"
-    pebbles = [(64, 79, 18), (168, 82, 10), (290, 79, 24), (482, 82, 14), (602, 79, 20), (776, 82, 12)]
+    ground_y = 90.0
+    trex_px = 1.05
+    trex_h = len(TREX_PIXELS) * trex_px
+    trex_y = ground_y - trex_h + 0.5
+    c_px = 1.5
+    c_h = len(CACTUS_PIXELS) * c_px
+    cactus_y = ground_y - c_h + 0.5
+
+    pebbles = [(64, 95, 18), (168, 98, 10), (272, 95, 22), (482, 98, 14), (568, 95, 18), (748, 97, 16), (812, 95, 10)]
     pebble_svg = "".join(
         f'<rect x="{px}" y="{py}" width="{pw}" height="2" rx="0.5" fill="{ground}" opacity="0.55"/>'
         for px, py, pw in pebbles
     )
-    cactus_1 = pixel_grid(CACTUS_PIXELS, t["muted"], px=1.8, x0=360, y0=58.5)
-    cactus_2 = pixel_grid(CACTUS_PIXELS, t["muted"], px=1.8, x0=640, y0=58.5)
-    trex_y = 74.5 - 15 * 1.35 + 1.0
+    cactus_1 = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=340, y0=cactus_y)
+    cactus_2 = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=620, y0=cactus_y)
+
+    # Smooth sampled parabolic jump curves centered directly over cactus 1 & 2
+    def parabola_samples(t_mid: float, half_span: float, height: float) -> list[str]:
+        pts = []
+        for i in range(9):
+            frac = -1.0 + i * 0.25
+            tp = t_mid + frac * half_span
+            dy = -height * (1.0 - frac * frac)
+            pts.append(f"{tp:.2f}% {{ transform: translateY({dy:.2f}px); }}")
+        return pts
+
+    jump_kf = ["0%, 31.9% { transform: translateY(0px); }"]
+    jump_kf += parabola_samples(38.0, 6.0, 30.0)
+    jump_kf += ["44.1%, 66.4% { transform: translateY(0px); }"]
+    jump_kf += parabola_samples(72.5, 6.0, 30.0)
+    jump_kf += ["78.6%, 100% { transform: translateY(0px); }"]
+    jump_css = "\n    ".join(jump_kf)
+
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(alt)}">
   <title>{esc(alt)}</title>
   <defs>
@@ -654,36 +686,37 @@ def render_footer(theme: str) -> str:
   </defs>
   <style>
   {SHARED_CSS}
-  .dino-run {{ animation: dinoRun 20s linear infinite; }}
-  @keyframes dinoRun {{
-    0%   {{ transform: translate(24px, 0px); }}
-    36%  {{ transform: translate(334px, 0px); }}
-    40%  {{ transform: translate(365px, -18px); }}
-    44%  {{ transform: translate(396px, 0px); }}
-    70%  {{ transform: translate(614px, 0px); }}
-    74%  {{ transform: translate(645px, -18px); }}
-    78%  {{ transform: translate(676px, 0px); }}
-    100% {{ transform: translate(836px, 0px); }}
+  .dino-x {{ animation: dinoX 16s linear infinite; }}
+  .dino-y {{ animation: dinoY 16s linear infinite; }}
+  @keyframes dinoX {{
+    0%   {{ transform: translateX(24px); }}
+    100% {{ transform: translateX(836px); }}
+  }}
+  @keyframes dinoY {{
+    {jump_css}
   }}
   @media (prefers-reduced-motion: reduce) {{
-    .dino-run {{ animation: none !important; transform: translate(120px, 0px) !important; }}
+    .dino-x {{ animation: none !important; transform: translateX(180px) !important; }}
+    .dino-y {{ animation: none !important; transform: translateY(0px) !important; }}
   }}
   </style>
   <g class="f" style="animation-delay:4.20s">
     <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bar"]}" stroke="{t["border"]}"/>
     <g clip-path="url(#clip-foot)">
-      <rect class="p" x="22" y="24" width="7" height="7" rx="1.5" fill="{t["accent"]}"/>
-      <text x="38" y="32" class="s" font-size="14" font-weight="600" fill="{t["text"]}">Jeet Rathod</text>
-      <text x="132" y="32" class="m" font-size="12" fill="{t["muted"]}">·  AI Engineer</text>
-      <text x="{w - 22}" y="32" class="m" font-size="11.8" fill="{t["body"]}" text-anchor="end">{esc(EMAIL)}</text>
+      <rect class="p" x="22" y="21" width="7" height="7" rx="1.5" fill="{t["accent"]}"/>
+      <text x="38" y="29" class="s" font-size="14" font-weight="600" fill="{t["text"]}">Jeet Rathod</text>
+      <text x="132" y="29" class="m" font-size="12" fill="{t["muted"]}">·  AI Engineer</text>
+      <text x="{w - 22}" y="29" class="m" font-size="11.8" fill="{t["body"]}" text-anchor="end">{esc(EMAIL)}</text>
 
-      <!-- Subtle Chrome-dino ground runner -->
-      <line x1="22" y1="74.5" x2="{w - 22}" y2="74.5" stroke="{ground}" stroke-width="1.4" opacity="0.65"/>
+      <!-- Chrome-dino ground runner with exact parabolic jumps -->
+      <line x1="22" y1="{ground_y}" x2="{w - 22}" y2="{ground_y}" stroke="{ground}" stroke-width="1.4" opacity="0.65"/>
       {pebble_svg}
       {cactus_1}
       {cactus_2}
-      <g class="dino-run">
-        {trex_sprite(t["accent"], "#ffffff", px=1.35, x0=0, y0=trex_y)}
+      <g class="dino-x">
+        <g class="dino-y">
+          {trex_sprite(t["accent"], "#ffffff", px=trex_px, x0=0, y0=trex_y)}
+        </g>
       </g>
     </g>
   </g>
@@ -701,8 +734,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v5/{name}-dark.svg">'
-            f'<img src="assets/v5/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v6/{name}-dark.svg">'
+            f'<img src="assets/v6/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 

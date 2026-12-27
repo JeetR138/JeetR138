@@ -14,21 +14,28 @@ OUT_DIR = ROOT / "social-previews"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 TREX_PIXELS = [
-    "        ######  ",
-    "       ##E##### ",
-    "       ######## ",
-    "       ######## ",
-    "       #####    ",
-    "       #######  ",
-    "#     ####      ",
-    "#    ######     ",
-    "##  ########    ",
-    " ########## #   ",
-    "  ########      ",
-    "   ######       ",
-    "    ##  #       ",
-    "    #   #       ",
-    "    ##  ##      ",
+    "            ######## ",
+    "           ##E#######",
+    "           ##########",
+    "           ##########",
+    "           ##########",
+    "           #####     ",
+    "           ########  ",
+    "#         #####      ",
+    "#       #######      ",
+    "##     ##########    ",
+    "###   ######### #    ",
+    "###############      ",
+    "###############      ",
+    " ##############      ",
+    "  ############       ",
+    "   ##########        ",
+    "    ########         ",
+    "    ########         ",
+    "     ###  ##         ",
+    "     ##    #         ",
+    "     #     #         ",
+    "     ##    ##        ",
 ]
 
 
@@ -59,7 +66,7 @@ def render_banner(out_png: Path, tab: str, title: str, subtitle: str, desc: str,
     if show_trex:
         right_html = f"""
       <div class="right">
-        {trex_svg(15)}
+        {trex_svg(11)}
         <div class="ground"></div>
         <div class="pebbles">
           <span class="p" style="left:14px;top:6px;width:28px"></span>
