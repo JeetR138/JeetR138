@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v10"
+ASSETS = ROOT / "assets" / "v11"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -540,6 +540,8 @@ def render_hero(theme: str) -> str:
   .roam-bob {{ animation: roamBob 0.34s ease-in-out infinite; }}
   .leg-a {{ animation: legA 0.24s steps(1) infinite; }}
   .leg-b {{ animation: legB 0.24s steps(1) infinite; }}
+  .hero-wing-a {{ animation: legA 0.45s steps(1) infinite; }}
+  .hero-wing-b {{ animation: legB 0.45s steps(1) infinite; }}
   @keyframes roamBob {{
     0%, 100% {{ transform: translateY(0px); }}
     50% {{ transform: translateY(-2.0px); }}
@@ -559,18 +561,17 @@ def render_hero(theme: str) -> str:
     17%  {{ transform: translate(848px, 50px); }}
     26%  {{ transform: translate(848px, 286px); }}
     29%  {{ transform: translate(848px, 286px); }}
-    38%  {{ transform: translate(536px, 286px); }}
-    40%  {{ transform: translate(516px, 276px); }}
-    42%  {{ transform: translate(496px, 286px); }}
+    37%  {{ transform: translate(540px, 286px); }}
+    40%  {{ transform: translate(511px, 260px); }}
+    43%  {{ transform: translate(482px, 286px); }}
     52%  {{ transform: translate(12px, 286px); }}
     55%  {{ transform: translate(12px, 286px); }}
     58%  {{ transform: translate(12px, 260px); }}
     61%  {{ transform: translate(12px, 230px); }}
     64%  {{ transform: translate(34px, 230px); }}
-    71%  {{ transform: translate(234px, 230px); }}
-    73%  {{ transform: translate(252px, 219px); }}
-    75%  {{ transform: translate(270px, 230px); }}
-    82%  {{ transform: translate(486px, 230px); }}
+    76%  {{ transform: translate(414px, 230px); }}
+    79%  {{ transform: translate(441px, 204px); }}
+    82%  {{ transform: translate(468px, 230px); }}
     85%  {{ transform: translate(486px, 230px); }}
     87%  {{ transform: translate(495px, 212px); }}
     94%  {{ transform: translate(495px, 48px); }}
@@ -589,8 +590,8 @@ def render_hero(theme: str) -> str:
   }}
   @media (prefers-reduced-motion: reduce) {{
     g, text, rect, line {{ animation: none !important; opacity: 1 !important; transform: none !important; }}
-    .leg-b {{ opacity: 0 !important; }}
-    .roam-pos {{ transform: translate(466px, 230px) !important; }}
+    .leg-b, .hero-wing-b {{ opacity: 0 !important; }}
+    .roam-pos {{ transform: translate(374px, 230px) !important; }}
   }}
   </style>
   <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bg"]}" stroke="{t["border"]}"/>
@@ -607,6 +608,13 @@ def render_hero(theme: str) -> str:
 
   <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
+  <!-- Tiny pixel world obstacles along roaming T-Rex corridors (zero text overlap) -->
+  {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=1.15, x0=394, y0=60)}
+  <g class="hero-wing-a">{pixel_grid(PTERO_A, t["muted"], px=1.15, x0=432, y0=86)}</g>
+  <g class="hero-wing-b">{pixel_grid(PTERO_B, t["muted"], px=1.15, x0=432, y0=86)}</g>
+  {pixel_grid(CACTUS_PIXELS, t["muted"], px=1.25, x0=446, y0=248 - 9 * 1.25 + 0.5)}
+  {pixel_grid(CACTUS_PIXELS, t["muted"], px=1.25, x0=516, y0=304 - 9 * 1.25 + 0.5)}
+
   <!-- Tiny living exact-avatar pixel T-Rex with real 2-frame running legs + bounce -->
   <g class="roam-pos">
     <g class="roam-flip">
@@ -1028,8 +1036,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v10/{name}-dark.svg">'
-            f'<img src="assets/v10/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v11/{name}-dark.svg">'
+            f'<img src="assets/v11/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
