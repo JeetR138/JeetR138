@@ -201,7 +201,7 @@ def main() -> None:
         ),
     ]
     for fname, tab, title, sub, desc, ml, mr, pipe in repos:
-        render_banner(OUT_DIR / fname, tab, title, sub, desc, ml, mr, pipeline=pipe, show_trex=True)
+        render_banner(OUT_DIR / fname, tab, title, sub, desc, ml, mr, pipeline=None, show_trex=True)
 
 
 if __name__ == "__main__":

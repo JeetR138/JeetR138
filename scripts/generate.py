@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v7"
+ASSETS = ROOT / "assets" / "v8"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -593,32 +593,13 @@ def render_card(
     pipeline: list[str] | None = None,
 ) -> str:
     t = THEMES[theme]
-    w, h = 434, 246
+    w, h = 434, 218
     alt = f"{title} ({subtitle}): {' '.join(lines)} Stack: {stack}."
     desc_svg = "\n  ".join(
         f'<g class="fs" style="animation-delay:{delay + 0.55 + i * 0.14:.2f}s">'
-        f'<text x="24" y="{118 + i * 19}" class="s" font-size="13.5" fill="{t["body"]}">{esc(ln)}</text></g>'
+        f'<text x="24" y="{120 + i * 20}" class="s" font-size="13.8" fill="{t["body"]}">{esc(ln)}</text></g>'
         for i, ln in enumerate(lines)
     )
-
-    pipe_svg = ""
-    if pipeline:
-        px = 24.0
-        py = 171
-        parts = []
-        for idx, step in enumerate(pipeline):
-            sw = len(step) * 6.4 + 16
-            parts.append(
-                f'<rect x="{px:.1f}" y="{py}" width="{sw:.1f}" height="21" rx="4.5" '
-                f'fill="{t["bar"]}" stroke="{t["border"]}" stroke-width="0.9"/>'
-                f'<text x="{px + sw / 2:.1f}" y="{py + 14}" class="m" font-size="9.8" '
-                f'fill="{t["text"]}" text-anchor="middle">{esc(step)}</text>'
-            )
-            px += sw
-            if idx < len(pipeline) - 1:
-                parts.append(pixel_grid(PIXEL_ARROW, t["accent"], px=1.7, x0=px + 5.5, y0=py + 6.2))
-                px += 18
-        pipe_svg = f'<g class="fs" style="animation-delay:{delay + 0.88:.2f}s">{"".join(parts)}</g>'
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(alt)}">
   <title>{esc(alt)}</title>
@@ -636,19 +617,17 @@ def render_card(
     <path d="M{w - 23} 20.5 L{w - 16.5} 14 M{w - 21.5} 14 H{w - 16.5} V19" fill="none" stroke="{t["muted"]}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 
     <g class="fs" style="animation-delay:{delay + 0.22:.2f}s">
-      <text x="24" y="69" class="s" font-size="20.5" font-weight="700" fill="{t["text"]}" letter-spacing="-0.3">{esc(title)}</text>
+      <text x="24" y="70" class="s" font-size="20.5" font-weight="700" fill="{t["text"]}" letter-spacing="-0.3">{esc(title)}</text>
     </g>
     <g class="fs" style="animation-delay:{delay + 0.38:.2f}s">
-      <text x="24" y="90" class="m" font-size="11.5" fill="{t["accent"]}">{esc(subtitle)}</text>
+      <text x="24" y="92" class="m" font-size="11.5" fill="{t["accent"]}">{esc(subtitle)}</text>
     </g>
 
     {desc_svg}
 
-    {pipe_svg}
-
-    <line class="draw" style="animation-delay:{delay + 1.00:.2f}s" x1="24" y1="206" x2="{w - 24}" y2="206" stroke="{t["rule"]}"/>
-    <g class="fs" style="animation-delay:{delay + 1.12:.2f}s">
-      <text x="24" y="227" class="m" font-size="11" fill="{t["muted"]}">{esc(stack)}</text>
+    <line class="draw" style="animation-delay:{delay + 0.88:.2f}s" x1="24" y1="176" x2="{w - 24}" y2="176" stroke="{t["rule"]}"/>
+    <g class="fs" style="animation-delay:{delay + 1.02:.2f}s">
+      <text x="24" y="198" class="m" font-size="11" fill="{t["muted"]}">{esc(stack)}</text>
     </g>
   </g>
 </svg>
@@ -868,8 +847,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v7/{name}-dark.svg">'
-            f'<img src="assets/v7/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v8/{name}-dark.svg">'
+            f'<img src="assets/v8/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
