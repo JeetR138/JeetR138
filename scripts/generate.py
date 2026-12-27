@@ -14,7 +14,142 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v6"
+ASSETS = ROOT / "assets" / "v7"
+
+# Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
+PIXEL_FONT: dict[str, list[str]] = {
+    "J": [
+        "  ###",
+        "   # ",
+        "   # ",
+        "   # ",
+        "   # ",
+        "#  # ",
+        "#  # ",
+        " ##  ",
+    ],
+    "R": [
+        "#### ",
+        "#   #",
+        "#   #",
+        "#### ",
+        "# #  ",
+        "#  # ",
+        "#   #",
+        "#   #",
+    ],
+    "e": [
+        "     ",
+        "     ",
+        " ### ",
+        "#   #",
+        "#####",
+        "#    ",
+        "#   #",
+        " ### ",
+    ],
+    "t": [
+        " #  ",
+        " #  ",
+        "####",
+        " #  ",
+        " #  ",
+        " #  ",
+        " # #",
+        "  # ",
+    ],
+    "a": [
+        "     ",
+        "     ",
+        " ### ",
+        "    #",
+        " ####",
+        "#   #",
+        "#   #",
+        " ####",
+    ],
+    "h": [
+        "#    ",
+        "#    ",
+        "#### ",
+        "#   #",
+        "#   #",
+        "#   #",
+        "#   #",
+        "#   #",
+    ],
+    "o": [
+        "     ",
+        "     ",
+        " ### ",
+        "#   #",
+        "#   #",
+        "#   #",
+        "#   #",
+        " ### ",
+    ],
+    "d": [
+        "    #",
+        "    #",
+        " ####",
+        "#   #",
+        "#   #",
+        "#   #",
+        "#   #",
+        " ####",
+    ],
+}
+
+# Tiny crisp 5x5 pixel star for repo star badges
+PIXEL_STAR = [
+    "  #  ",
+    " ### ",
+    "#####",
+    " ### ",
+    "#   #",
+]
+
+# Tiny crisp 4x5 pixel right arrow for card pipeline strips
+PIXEL_ARROW = [
+    "  # ",
+    "   #",
+    "####",
+    "   #",
+    "  # ",
+]
+
+
+def render_pixel_text(
+    text: str,
+    x0: float,
+    y0: float,
+    px: float,
+    gap: float,
+    color: str,
+    char_classes: list[str] | None = None,
+) -> tuple[str, float]:
+    """Render sleek rounded-micro-pixel text (modern LED feel, not chunky retro)."""
+    cx = x0
+    step = px + gap
+    parts = []
+    for idx, ch in enumerate(text):
+        if ch == " ":
+            cx += step * 2.8
+            continue
+        glyph = PIXEL_FONT[ch]
+        gw = len(glyph[0])
+        cls = f' class="{char_classes[idx]}"' if char_classes else ""
+        rects = []
+        for r, row in enumerate(glyph):
+            for c, bit in enumerate(row):
+                if bit == "#":
+                    rects.append(
+                        f'<rect x="{cx + c * step:.2f}" y="{y0 + r * step:.2f}" '
+                        f'width="{px:.2f}" height="{px:.2f}" rx="0.35" fill="{color}"/>'
+                    )
+        parts.append(f'<g{cls}>{"".join(rects)}</g>')
+        cx += gw * step + step * 1.1
+    return "".join(parts), cx
 
 # Crisp 8x8 pixel section icons matching the T-Rex visual language
 PIXEL_ICONS = {
@@ -246,17 +381,17 @@ def render_hero(theme: str) -> str:
         extra_rules.append(rule)
         return cls
 
-    # 1. Name types slowly and unmistakably (~1.35s for 11 chars)
-    name_parts = []
+    # 1. Name rendered in sleek refined modern-pixel bitmap, typed letter-by-letter!
+    name_classes = []
     for i, ch in enumerate(NAME_TEXT):
         if ch == " ":
-            continue
-        cls = reg(0.25 + i * 0.11, slide=False)
-        name_parts.append(
-            f'<text x="{34 + NAME_XS[i]:.2f}" y="106" class="s {cls}" font-size="44" font-weight="700" '
-            f'fill="{t["text"]}">{esc(ch)}</text>'
-        )
-    name_svg = "".join(name_parts)
+            name_classes.append("")
+        else:
+            name_classes.append(reg(0.25 + i * 0.11, slide=False))
+    name_svg, name_end_x = render_pixel_text(
+        NAME_TEXT, x0=34, y0=71, px=4.3, gap=0.18, color=t["text"], char_classes=name_classes
+    )
+    trex_x = round(name_end_x + 14, 1)
 
     # 2. Title types cleanly after name (~1.0s)
     role_parts = []
@@ -357,7 +492,7 @@ def render_hero(theme: str) -> str:
   <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
   <g class="trex-hero">
-    {trex_sprite(t["accent"], "#ffffff", px=1.65, x0=286, y0=71)}
+    {trex_sprite(t["accent"], "#ffffff", px=1.65, x0=trex_x, y0=72)}
   </g>
   {role_svg}
 
@@ -370,7 +505,7 @@ def render_hero(theme: str) -> str:
   <g class="{meta1_cls}">
     <text x="34" y="274" class="m" font-size="11.5" fill="{t["muted"]}">role</text>
     <text x="74" y="274" class="m" font-size="11.5" fill="{t["text"]}">AI Engineer</text>
-    <circle class="p" cx="164" cy="270" r="3.2" fill="{t["live"]}"/>
+    <rect class="p" x="162" y="267" width="5.5" height="5.5" fill="{t["live"]}" shape-rendering="crispEdges"/>
   </g>
   <g class="{meta2_cls}">
     <text x="190" y="274" class="m" font-size="11.5" fill="{t["muted"]}">base</text>
@@ -481,10 +616,7 @@ def render_card(
             )
             px += sw
             if idx < len(pipeline) - 1:
-                parts.append(
-                    f'<text x="{px + 9:.1f}" y="{py + 14}" class="m" font-size="10.5" '
-                    f'fill="{t["accent"]}" text-anchor="middle">→</text>'
-                )
+                parts.append(pixel_grid(PIXEL_ARROW, t["accent"], px=1.7, x0=px + 5.5, y0=py + 6.2))
                 px += 18
         pipe_svg = f'<g class="fs" style="animation-delay:{delay + 0.88:.2f}s">{"".join(parts)}</g>'
 
@@ -497,9 +629,10 @@ def render_card(
     <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bg"]}" stroke="{t["border"]}"/>
     {bar_header(w, 34, t)}
 
-    <circle class="p" cx="20" cy="17.5" r="2.6" fill="{t["accent"]}" style="animation-delay:{pulse_delay:.2f}s"/>
+    <rect class="p" x="17.5" y="15" width="5" height="5" fill="{t["accent"]}" shape-rendering="crispEdges" style="animation-delay:{pulse_delay:.2f}s"/>
     <text x="30" y="21.5" class="m" font-size="11.5" fill="{t["muted"]}">{esc(repo)}</text>
-    <text x="{w - 30}" y="21.5" class="m" font-size="11" fill="{t["muted"]}" text-anchor="end">{esc(right_label)}</text>
+    {pixel_grid(PIXEL_STAR, t["accent"], px=1.55, x0=w - 50, y0=13.5) if right_label.startswith("★") else ""}
+    <text x="{w - 30}" y="21.5" class="m" font-size="11" fill="{t["muted"]}" text-anchor="end">{esc(right_label.replace("★ ", ""))}</text>
     <path d="M{w - 23} 20.5 L{w - 16.5} 14 M{w - 21.5} 14 H{w - 16.5} V19" fill="none" stroke="{t["muted"]}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 
     <g class="fs" style="animation-delay:{delay + 0.22:.2f}s">
@@ -543,7 +676,8 @@ def render_small_card(
     <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bg"]}" stroke="{t["border"]}"/>
     <g class="fs" style="animation-delay:{delay + 0.18:.2f}s">
       <text x="22" y="34" class="s" font-size="15.5" font-weight="650" fill="{t["text"]}">{esc(title)}</text>
-      <text x="{w - 20}" y="33" class="m" font-size="11" fill="{t["accent"] if extra else t["muted"]}" text-anchor="end">{esc(right_txt)}</text>
+      {pixel_grid(PIXEL_STAR, t["accent"], px=1.55, x0=w - 39, y0=25.5) if extra.startswith("★") else ""}
+      <text x="{w - 20}" y="33" class="m" font-size="11" fill="{t["accent"] if extra else t["muted"]}" text-anchor="end">{esc(extra.replace("★ ", ""))}</text>
     </g>
     <g class="fs" style="animation-delay:{delay + 0.34:.2f}s">
       <text x="22" y="57" class="s" font-size="13" fill="{t["body"]}">{esc(desc)}</text>
@@ -734,8 +868,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v6/{name}-dark.svg">'
-            f'<img src="assets/v6/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v7/{name}-dark.svg">'
+            f'<img src="assets/v7/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 

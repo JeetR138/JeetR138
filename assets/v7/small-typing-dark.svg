@@ -20,16 +20,17 @@
   }
   </style>
   <g class="f" style="animation-delay:3.35s">
-    <rect x="0.5" y="0.5" width="433" height="101" rx="10" fill="#ffffff" stroke="#dce1e7"/>
+    <rect x="0.5" y="0.5" width="433" height="101" rx="10" fill="#0e1116" stroke="#262c36"/>
     <g class="fs" style="animation-delay:3.53s">
-      <text x="22" y="34" class="s" font-size="15.5" font-weight="650" fill="#161a20">Typing Test</text>
-      <text x="414" y="33" class="m" font-size="11" fill="#d95816" text-anchor="end">live demo ↗</text>
+      <text x="22" y="34" class="s" font-size="15.5" font-weight="650" fill="#e6eaf0">Typing Test</text>
+      
+      <text x="414" y="33" class="m" font-size="11" fill="#f97932" text-anchor="end">live demo ↗</text>
     </g>
     <g class="fs" style="animation-delay:3.69s">
-      <text x="22" y="57" class="s" font-size="13" fill="#434b57">Sentence-based typing test tracking live WPM and accuracy.</text>
+      <text x="22" y="57" class="s" font-size="13" fill="#b8c0cc">Sentence-based typing test tracking live WPM and accuracy.</text>
     </g>
     <g class="fs" style="animation-delay:3.85s">
-      <text x="22" y="80" class="m" font-size="10.8" fill="#66707f">html · css · javascript</text>
+      <text x="22" y="80" class="m" font-size="10.8" fill="#727b89">html · css · javascript</text>
     </g>
   </g>
 </svg>
