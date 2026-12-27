@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v8"
+ASSETS = ROOT / "assets" / "v9"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -462,19 +462,39 @@ def render_hero(theme: str) -> str:
   <style>
   {SHARED_CSS}
   {hero_rules}
-  .trex-hero {{ animation: trexHero 16s cubic-bezier(0.22,1,0.36,1) infinite both; }}
-  @keyframes trexHero {{
-    0%, 8.8% {{ opacity: 0; transform: translateY(8px); }}
-    10.5% {{ opacity: 1; transform: translateY(0px); }}
-    12.5% {{ opacity: 1; transform: translateY(-9px); }}
-    14.5% {{ opacity: 1; transform: translateY(0px); }}
-    46% {{ opacity: 1; transform: translateY(0px); }}
-    48% {{ opacity: 1; transform: translateY(-7px); }}
-    50%, 92% {{ opacity: 1; transform: translateY(0px); }}
-    97%, 100% {{ opacity: 0; transform: translateY(0px); }}
+  .roam-pos {{ animation: roamPos 26s linear infinite; }}
+  .roam-flip {{ transform-box: fill-box; transform-origin: center; animation: roamFlip 26s steps(1) infinite; }}
+  @keyframes roamPos {{
+    0%   {{ transform: translate(532px, 42px); }}
+    14%  {{ transform: translate(840px, 42px); }}
+    16%  {{ transform: translate(850px, 52px); }}
+    26%  {{ transform: translate(850px, 286px); }}
+    28%  {{ transform: translate(836px, 286px); }}
+    40%  {{ transform: translate(420px, 286px); }}
+    42%  {{ transform: translate(396px, 279px); }}
+    44%  {{ transform: translate(372px, 286px); }}
+    54%  {{ transform: translate(11px, 286px); }}
+    56%  {{ transform: translate(11px, 270px); }}
+    60%  {{ transform: translate(11px, 230px); }}
+    62%  {{ transform: translate(34px, 230px); }}
+    70%  {{ transform: translate(230px, 230px); }}
+    72%  {{ transform: translate(250px, 221px); }}
+    74%  {{ transform: translate(270px, 230px); }}
+    82%  {{ transform: translate(486px, 230px); }}
+    84%  {{ transform: translate(495px, 210px); }}
+    92%  {{ transform: translate(495px, 47px); }}
+    95%  {{ transform: translate(504px, 42px); }}
+    100% {{ transform: translate(532px, 42px); }}
+  }}
+  @keyframes roamFlip {{
+    0%   {{ transform: scaleX(1); }}
+    26%  {{ transform: scaleX(-1); }}
+    60%  {{ transform: scaleX(1); }}
+    100% {{ transform: scaleX(1); }}
   }}
   @media (prefers-reduced-motion: reduce) {{
     g, text, rect, line {{ animation: none !important; opacity: 1 !important; transform: none !important; }}
+    .roam-pos {{ transform: translate(466px, 230px) !important; }}
   }}
   </style>
   <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bg"]}" stroke="{t["border"]}"/>
@@ -491,8 +511,11 @@ def render_hero(theme: str) -> str:
 
   <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
-  <g class="trex-hero">
-    {trex_sprite(t["accent"], "#ffffff", px=1.65, x0=trex_x, y0=72)}
+  <!-- Tiny roaming exact-avatar pixel T-Rex (never touches any text!) -->
+  <g class="roam-pos">
+    <g class="roam-flip">
+      {trex_sprite(t["accent"], "#ffffff", px=0.80, x0=0, y0=0)}
+    </g>
   </g>
   {role_svg}
 
@@ -847,8 +870,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v8/{name}-dark.svg">'
-            f'<img src="assets/v8/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v9/{name}-dark.svg">'
+            f'<img src="assets/v9/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
