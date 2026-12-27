@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v13"
+ASSETS = ROOT / "assets" / "v14"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -911,7 +911,12 @@ def render_footer(theme: str) -> str:
         f'<rect x="{px}" y="{py}" width="{pw}" height="2" rx="0.5" fill="{ground}" opacity="0.55"/>'
         for px, py, pw in pebbles
     )
-    # Open sky: 4 drifting pixel clouds + 3 flapping pixel pterodactyls overhead (no cacti!)
+    # Obstacles: single cactus (x=215), mini cactus (x=370), flying pterodactyl (x=470), double cactus (x=675)
+    cactus_1 = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=215, y0=cactus_y)
+    cactus_mid = pixel_grid(CACTUS_PIXELS, t["muted"], px=1.25, x0=370, y0=ground_y - 9 * 1.25 + 0.5)
+    cactus_2a = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=675, y0=cactus_y)
+    cactus_2b = pixel_grid(CACTUS_PIXELS, t["muted"], px=1.25, x0=685, y0=ground_y - 9 * 1.25 + 0.5)
+
     def ptero_svg(pattern: list[str], px: float, x0: float, y0: float) -> str:
         rs = []
         for r, row in enumerate(pattern):
@@ -922,26 +927,13 @@ def render_footer(theme: str) -> str:
                     rs.append(f'<rect x="{x0 + c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{t["bg"]}"/>')
         return f'<g shape-rendering="crispEdges">{"".join(rs)}</g>'
 
-    ptero_a_all = (
-        ptero_svg(PTERO_A, px=1.45, x0=236, y0=54)
-        + ptero_svg(PTERO_A, px=1.6, x0=472, y0=47)
-        + ptero_svg(PTERO_A, px=1.35, x0=698, y0=57)
-    )
-    ptero_b_all = (
-        ptero_svg(PTERO_B, px=1.45, x0=236, y0=54)
-        + ptero_svg(PTERO_B, px=1.6, x0=472, y0=47)
-        + ptero_svg(PTERO_B, px=1.35, x0=698, y0=57)
-    )
-    clouds = (
-        pixel_grid(CLOUD_PIXELS, cloud_col, px=1.5, x0=96, y0=46)
-        + pixel_grid(CLOUD_PIXELS, cloud_col, px=1.25, x0=316, y0=41)
-        + pixel_grid(CLOUD_PIXELS, cloud_col, px=1.45, x0=560, y0=44)
-        + pixel_grid(CLOUD_PIXELS, cloud_col, px=1.2, x0=746, y0=43)
-    )
+    ptero_1 = ptero_svg(PTERO_A, px=1.55, x0=470, y0=50)
+    ptero_2 = ptero_svg(PTERO_B, px=1.55, x0=470, y0=50)
+    cloud_1 = pixel_grid(CLOUD_PIXELS, cloud_col, px=1.5, x0=130, y0=46)
+    cloud_2 = pixel_grid(CLOUD_PIXELS, cloud_col, px=1.3, x0=580, y0=42)
 
     body_svg, legs_a, legs_b = trex_body_and_legs(t["accent"], "#ffffff", px=trex_px, y0=trex_y)
 
-    # Smooth playful run across the wide open desert (1 gentle joyful hop in the middle)
     def parabola_samples(t_mid: float, half_span: float, height: float) -> list[str]:
         pts = []
         for i in range(9):
@@ -951,9 +943,17 @@ def render_footer(theme: str) -> str:
             pts.append(f"{tp:.2f}% {{ transform: translateY({dy:.2f}px); }}")
         return pts
 
-    jump_kf = ["0%, 44.0% { transform: translateY(0px); }"]
-    jump_kf += parabola_samples(50.0, 5.5, 16.0)
-    jump_kf += ["56.0%, 100% { transform: translateY(0px); }"]
+    # Constant linear X: 24 -> 836 (dx=812px in 16s).
+    # Cactus 1 center = 218.75   -> t = 22.62%
+    # Cactus mid center = 373.1  -> t = 41.63%
+    # Double cactus center = 683 -> t = 79.82%
+    jump_kf = ["0%, 16.6% { transform: translateY(0px); }"]
+    jump_kf += parabola_samples(22.62, 6.0, 30.0)
+    jump_kf += ["28.7%, 35.8% { transform: translateY(0px); }"]
+    jump_kf += parabola_samples(41.63, 5.7, 26.0)
+    jump_kf += ["47.4%, 73.2% { transform: translateY(0px); }"]
+    jump_kf += parabola_samples(79.82, 6.6, 32.0)
+    jump_kf += ["86.5%, 100% { transform: translateY(0px); }"]
     jump_css = "\n    ".join(jump_kf)
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(alt)}">
@@ -1009,14 +1009,18 @@ def render_footer(theme: str) -> str:
       <text x="{w - 22}" y="29" class="m" font-size="11.8" fill="{t["body"]}" text-anchor="end">{esc(EMAIL)}</text>
       <text x="{w - 22}" y="52" class="m" font-size="9.5" fill="{t["dim"]}" text-anchor="end" letter-spacing="0.8">HI 00138</text>
 
-      <!-- Subtle drifting clouds -->
-      <g class="cloud-drift">{clouds}</g>
+      <!-- Subtle clouds -->
+      <g class="cloud-drift">{cloud_1}{cloud_2}</g>
 
-      <!-- Open desert track, flapping pterodactyls overhead, and running T-Rex -->
+      <!-- Chrome-dino ground track, cacti, flying pterodactyl, and running T-Rex -->
       <line x1="22" y1="{ground_y}" x2="{w - 22}" y2="{ground_y}" stroke="{ground}" stroke-width="1.4" opacity="0.65"/>
       {pebble_svg}
-      <g class="wing-a">{ptero_a_all}</g>
-      <g class="wing-b">{ptero_b_all}</g>
+      {cactus_1}
+      {cactus_mid}
+      {cactus_2a}
+      {cactus_2b}
+      <g class="wing-a">{ptero_1}</g>
+      <g class="wing-b">{ptero_2}</g>
       <g class="dino-x">
         <g class="dino-y">
           <g class="roam-bob">
@@ -1042,8 +1046,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v13/{name}-dark.svg">'
-            f'<img src="assets/v13/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v14/{name}-dark.svg">'
+            f'<img src="assets/v14/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
