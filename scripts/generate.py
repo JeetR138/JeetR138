@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v14"
+ASSETS = ROOT / "assets" / "v15"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -612,14 +612,14 @@ def render_hero(theme: str) -> str:
 
   <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
-  <!-- Calm pixel sky: drifting clouds + flapping pterodactyls (no cacti!) -->
+  <!-- Calm pixel sky: 5 soft drifting pixel clouds (no cacti, no pterodactyls!) -->
   <g class="hero-cloud-drift">
-    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=1.15, x0=382, y0=56)}
-    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=1.0, x0=636, y0=43)}
-    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=0.95, x0=772, y0=49)}
+    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=1.2, x0=376, y0=56)}
+    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=1.0, x0=448, y0=86)}
+    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=1.1, x0=562, y0=43)}
+    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=1.2, x0=668, y0=49)}
+    {pixel_grid(CLOUD_PIXELS, "#242b36" if theme == "dark" else "#dde3ea", px=0.95, x0=778, y0=43)}
   </g>
-  <g class="hero-wing-a">{pixel_grid(PTERO_A, t["muted"], px=1.15, x0=432, y0=86)}{pixel_grid(PTERO_A, t["muted"], px=0.95, x0=714, y0=46)}</g>
-  <g class="hero-wing-b">{pixel_grid(PTERO_B, t["muted"], px=1.15, x0=432, y0=86)}{pixel_grid(PTERO_B, t["muted"], px=0.95, x0=714, y0=46)}</g>
 
   <!-- Tiny living exact-avatar pixel T-Rex with real 2-frame running legs + bounce -->
   <g class="roam-pos">
@@ -1046,8 +1046,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v14/{name}-dark.svg">'
-            f'<img src="assets/v14/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v15/{name}-dark.svg">'
+            f'<img src="assets/v15/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
