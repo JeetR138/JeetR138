@@ -14,7 +14,41 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v2"
+ASSETS = ROOT / "assets" / "v4"
+
+# Crisp 16x15 pixel T-Rex silhouette facing right (matching avatar)
+TREX_PIXELS = [
+    "        ######  ",
+    "       ##E##### ",
+    "       ######## ",
+    "       ######## ",
+    "       #####    ",
+    "       #######  ",
+    "#     ####      ",
+    "#    ######     ",
+    "##  ########    ",
+    " ########## #   ",
+    "  ########      ",
+    "   ######       ",
+    "    ##  #       ",
+    "    #   #       ",
+    "    ##  ##      ",
+]
+
+
+def trex_sprite(color: str, eye_color: str, px: float = 2.0, x0: float = 0.0, y0: float = 0.0) -> str:
+    rects = []
+    for r, row in enumerate(TREX_PIXELS):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                rects.append(
+                    f'<rect x="{x0 + c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{color}"/>'
+                )
+            elif ch == "E":
+                rects.append(
+                    f'<rect x="{x0 + c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{eye_color}"/>'
+                )
+    return f'<g shape-rendering="crispEdges">{"".join(rects)}</g>'
 
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 MONO = "'JetBrains Mono', 'Cascadia Code', 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace"
@@ -228,6 +262,17 @@ def render_hero(theme: str) -> str:
   <style>
   {SHARED_CSS}
   {hero_rules}
+  .trex-hero {{ animation: trexHero 16s cubic-bezier(0.22,1,0.36,1) infinite both; }}
+  @keyframes trexHero {{
+    0%, 8.8% {{ opacity: 0; transform: translateY(8px); }}
+    10.5% {{ opacity: 1; transform: translateY(0px); }}
+    12.5% {{ opacity: 1; transform: translateY(-9px); }}
+    14.5% {{ opacity: 1; transform: translateY(0px); }}
+    46% {{ opacity: 1; transform: translateY(0px); }}
+    48% {{ opacity: 1; transform: translateY(-7px); }}
+    50%, 92% {{ opacity: 1; transform: translateY(0px); }}
+    97%, 100% {{ opacity: 0; transform: translateY(0px); }}
+  }}
   @media (prefers-reduced-motion: reduce) {{
     g, text, rect, line {{ animation: none !important; opacity: 1 !important; transform: none !important; }}
   }}
@@ -244,8 +289,11 @@ def render_hero(theme: str) -> str:
   <!-- Subtle column divider -->
   <line x1="518" y1="62" x2="518" y2="{h - 24}" stroke="{t["rule"]}" stroke-width="1"/>
 
-  <!-- Left: slow, noticeable typing + gentle looped replay -->
+  <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
+  <g class="trex-hero">
+    {trex_sprite(t["accent"], "#ffffff", px=2.3, x0=286, y0=72)}
+  </g>
   {role_svg}
 
   <g class="{bio1_cls}"><text x="34" y="174" class="s" font-size="14.5" fill="{t["body"]}">Focused on AI automation and integrating intelligent</text></g>
@@ -506,12 +554,23 @@ def render_footer(theme: str) -> str:
   <title>{esc(alt)}</title>
   <style>
   {SHARED_CSS}
+  .trex-foot {{ animation: trexFoot 10s ease-in-out infinite; }}
+  @keyframes trexFoot {{
+    0%, 28% {{ transform: translateY(0px); }}
+    31% {{ transform: translateY(-4.5px); }}
+    34%, 74% {{ transform: translateY(0px); }}
+    77% {{ transform: translateY(-4.5px); }}
+    80%, 100% {{ transform: translateY(0px); }}
+  }}
+  @media (prefers-reduced-motion: reduce) {{ .trex-foot {{ animation: none !important; }} }}
   </style>
   <g class="f" style="animation-delay:4.80s">
     <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bar"]}" stroke="{t["border"]}"/>
-    <rect class="p" x="22" y="26" width="7" height="7" rx="1.5" fill="{t["accent"]}"/>
-    <text x="38" y="34" class="s" font-size="14" font-weight="600" fill="{t["text"]}">Jeet Rathod</text>
-    <text x="132" y="34" class="m" font-size="12" fill="{t["muted"]}">·  AI Engineer</text>
+    <g class="trex-foot">
+      {trex_sprite(t["accent"], "#ffffff", px=1.35, x0=19, y0=20)}
+    </g>
+    <text x="50" y="34" class="s" font-size="14" font-weight="600" fill="{t["text"]}">Jeet Rathod</text>
+    <text x="144" y="34" class="m" font-size="12" fill="{t["muted"]}">·  AI Engineer</text>
     <text x="{w - 22}" y="34" class="m" font-size="11.8" fill="{t["body"]}" text-anchor="end">{esc(EMAIL)}</text>
   </g>
 </svg>
@@ -528,8 +587,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v2/{name}-dark.svg">'
-            f'<img src="assets/v2/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v4/{name}-dark.svg">'
+            f'<img src="assets/v4/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
@@ -566,10 +625,6 @@ def build_readme() -> str:
         pic("section-stack", "100%", "stack — tools & capabilities"),
         "",
         pic("stack", "100%", "Technical stack in stack.toml."),
-        "",
-        '<picture><source media="(prefers-color-scheme: dark)" srcset="assets/v3/section-activity-dark.svg"><img src="assets/v3/section-activity-light.svg" width="100%" alt="activity — contributions"></picture>',
-        "",
-        '<picture><source media="(prefers-color-scheme: dark)" srcset="assets/v3/activity-dark.svg"><img src="assets/v3/activity-light.svg" width="100%" alt="Contribution activity heatmap with orange pixel T-Rex runner."></picture>',
         "",
         f'<a href="mailto:{EMAIL}">{pic("footer", "100%", f"Jeet Rathod — AI Engineer — {EMAIL}")}</a>',
         "",
