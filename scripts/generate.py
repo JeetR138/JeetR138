@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v9"
+ASSETS = ROOT / "assets" / "v10"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -117,6 +117,79 @@ PIXEL_ARROW = [
     "   #",
     "  # ",
 ]
+
+
+# Classic Chrome-dino 2-frame flapping pixel Pterodactyl (facing left toward T-Rex)
+PTERO_A = [
+    "     ##      ",
+    "     ###     ",
+    "  #  ####    ",
+    " ###E#####   ",
+    "###########  ",
+    "    ######## ",
+    "     ##### ##",
+    "             ",
+]
+PTERO_B = [
+    "             ",
+    "  #          ",
+    " ###E#####   ",
+    "###########  ",
+    "    ######## ",
+    "     ####  ##",
+    "     ###     ",
+    "     ##      ",
+]
+
+# Minimal pixel cloud (faint sky detail)
+CLOUD_PIXELS = [
+    "     #####     ",
+    "   #########   ",
+    " ############# ",
+    "###############",
+]
+
+def trex_body_and_legs(color: str, eye_color: str, px: float = 0.80, y0: float = 0.0) -> tuple[str, str, str]:
+    """Split exact 21x22 avatar T-Rex into upper body + 2 crisp alternating running leg frames."""
+    body_rows = TREX_PIXELS[:18]
+    body_rects = []
+    for r, row in enumerate(body_rows):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                body_rects.append(
+                    f'<rect x="{c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{color}"/>'
+                )
+            elif ch == "E":
+                body_rects.append(
+                    f'<rect x="{c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{eye_color}"/>'
+                )
+    legs_a_rows = [
+        "     ###  ##         ",
+        "     ##    #         ",
+        "     #               ",
+        "     ##              ",
+    ]
+    legs_b_rows = [
+        "     ###  ##         ",
+        "     ##   ##         ",
+        "           #         ",
+        "           ##        ",
+    ]
+    def make_legs(rows):
+        rs = []
+        for r, row in enumerate(rows, start=18):
+            for c, ch in enumerate(row):
+                if ch == "#":
+                    rs.append(
+                        f'<rect x="{c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{color}"/>'
+                    )
+        return f'<g shape-rendering="crispEdges">{"".join(rs)}</g>'
+
+    return (
+        f'<g shape-rendering="crispEdges">{"".join(body_rects)}</g>',
+        make_legs(legs_a_rows),
+        make_legs(legs_b_rows),
+    )
 
 
 def render_pixel_text(
@@ -391,7 +464,7 @@ def render_hero(theme: str) -> str:
     name_svg, name_end_x = render_pixel_text(
         NAME_TEXT, x0=34, y0=71, px=4.3, gap=0.18, color=t["text"], char_classes=name_classes
     )
-    trex_x = round(name_end_x + 14, 1)
+    trex_body_svg, trex_legs_a, trex_legs_b = trex_body_and_legs(t["accent"], "#ffffff", px=0.80)
 
     # 2. Title types cleanly after name (~1.0s)
     role_parts = []
@@ -462,38 +535,61 @@ def render_hero(theme: str) -> str:
   <style>
   {SHARED_CSS}
   {hero_rules}
-  .roam-pos {{ animation: roamPos 26s linear infinite; }}
-  .roam-flip {{ transform-box: fill-box; transform-origin: center; animation: roamFlip 26s steps(1) infinite; }}
+  .roam-pos {{ animation: roamPos 30s ease-in-out infinite; }}
+  .roam-flip {{ transform-box: fill-box; transform-origin: center; animation: roamFlip 30s steps(1) infinite; }}
+  .roam-bob {{ animation: roamBob 0.34s ease-in-out infinite; }}
+  .leg-a {{ animation: legA 0.24s steps(1) infinite; }}
+  .leg-b {{ animation: legB 0.24s steps(1) infinite; }}
+  @keyframes roamBob {{
+    0%, 100% {{ transform: translateY(0px); }}
+    50% {{ transform: translateY(-2.0px); }}
+  }}
+  @keyframes legA {{
+    0%, 49.9% {{ opacity: 1; }}
+    50%, 100% {{ opacity: 0; }}
+  }}
+  @keyframes legB {{
+    0%, 49.9% {{ opacity: 0; }}
+    50%, 100% {{ opacity: 1; }}
+  }}
   @keyframes roamPos {{
     0%   {{ transform: translate(532px, 42px); }}
-    14%  {{ transform: translate(840px, 42px); }}
-    16%  {{ transform: translate(850px, 52px); }}
-    26%  {{ transform: translate(850px, 286px); }}
-    28%  {{ transform: translate(836px, 286px); }}
-    40%  {{ transform: translate(420px, 286px); }}
-    42%  {{ transform: translate(396px, 279px); }}
-    44%  {{ transform: translate(372px, 286px); }}
-    54%  {{ transform: translate(11px, 286px); }}
-    56%  {{ transform: translate(11px, 270px); }}
-    60%  {{ transform: translate(11px, 230px); }}
-    62%  {{ transform: translate(34px, 230px); }}
-    70%  {{ transform: translate(230px, 230px); }}
-    72%  {{ transform: translate(250px, 221px); }}
-    74%  {{ transform: translate(270px, 230px); }}
+    12%  {{ transform: translate(840px, 42px); }}
+    15%  {{ transform: translate(840px, 42px); }}
+    17%  {{ transform: translate(848px, 50px); }}
+    26%  {{ transform: translate(848px, 286px); }}
+    29%  {{ transform: translate(848px, 286px); }}
+    38%  {{ transform: translate(536px, 286px); }}
+    40%  {{ transform: translate(516px, 276px); }}
+    42%  {{ transform: translate(496px, 286px); }}
+    52%  {{ transform: translate(12px, 286px); }}
+    55%  {{ transform: translate(12px, 286px); }}
+    58%  {{ transform: translate(12px, 260px); }}
+    61%  {{ transform: translate(12px, 230px); }}
+    64%  {{ transform: translate(34px, 230px); }}
+    71%  {{ transform: translate(234px, 230px); }}
+    73%  {{ transform: translate(252px, 219px); }}
+    75%  {{ transform: translate(270px, 230px); }}
     82%  {{ transform: translate(486px, 230px); }}
-    84%  {{ transform: translate(495px, 210px); }}
-    92%  {{ transform: translate(495px, 47px); }}
-    95%  {{ transform: translate(504px, 42px); }}
+    85%  {{ transform: translate(486px, 230px); }}
+    87%  {{ transform: translate(495px, 212px); }}
+    94%  {{ transform: translate(495px, 48px); }}
+    97%  {{ transform: translate(504px, 42px); }}
     100% {{ transform: translate(532px, 42px); }}
   }}
   @keyframes roamFlip {{
     0%   {{ transform: scaleX(1); }}
-    26%  {{ transform: scaleX(-1); }}
-    60%  {{ transform: scaleX(1); }}
+    14%  {{ transform: scaleX(-1); }}
+    16%  {{ transform: scaleX(1); }}
+    27%  {{ transform: scaleX(-1); }}
+    54%  {{ transform: scaleX(1); }}
+    83%  {{ transform: scaleX(-1); }}
+    85%  {{ transform: scaleX(1); }}
     100% {{ transform: scaleX(1); }}
   }}
   @media (prefers-reduced-motion: reduce) {{
     g, text, rect, line {{ animation: none !important; opacity: 1 !important; transform: none !important; }}
+    .leg-b {{ opacity: 0 !important; }}
     .roam-pos {{ transform: translate(466px, 230px) !important; }}
   }}
   </style>
@@ -511,10 +607,14 @@ def render_hero(theme: str) -> str:
 
   <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
-  <!-- Tiny roaming exact-avatar pixel T-Rex (never touches any text!) -->
+  <!-- Tiny living exact-avatar pixel T-Rex with real 2-frame running legs + bounce -->
   <g class="roam-pos">
     <g class="roam-flip">
-      {trex_sprite(t["accent"], "#ffffff", px=0.80, x0=0, y0=0)}
+      <g class="roam-bob">
+        {trex_body_svg}
+        <g class="leg-a">{trex_legs_a}</g>
+        <g class="leg-b">{trex_legs_b}</g>
+      </g>
     </g>
   </g>
   {role_svg}
@@ -777,10 +877,11 @@ def render_stack(theme: str) -> str:
 
 def render_footer(theme: str) -> str:
     t = THEMES[theme]
-    w, h = 880, 108
+    w, h = 880, 118
     alt = f"Jeet Rathod — AI Engineer. {EMAIL}."
     ground = "#5c4a3e" if theme == "dark" else "#a8988d"
-    ground_y = 90.0
+    cloud_col = "#242b36" if theme == "dark" else "#dde3ea"
+    ground_y = 100.0
     trex_px = 1.05
     trex_h = len(TREX_PIXELS) * trex_px
     trex_y = ground_y - trex_h + 0.5
@@ -788,15 +889,40 @@ def render_footer(theme: str) -> str:
     c_h = len(CACTUS_PIXELS) * c_px
     cactus_y = ground_y - c_h + 0.5
 
-    pebbles = [(64, 95, 18), (168, 98, 10), (272, 95, 22), (482, 98, 14), (568, 95, 18), (748, 97, 16), (812, 95, 10)]
+    pebbles = [
+        (56, 105, 18), (144, 108, 10), (218, 105, 22), (346, 108, 14),
+        (462, 105, 18), (580, 108, 12), (734, 105, 22), (812, 108, 10),
+    ]
     pebble_svg = "".join(
         f'<rect x="{px}" y="{py}" width="{pw}" height="2" rx="0.5" fill="{ground}" opacity="0.55"/>'
         for px, py, pw in pebbles
     )
-    cactus_1 = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=340, y0=cactus_y)
-    cactus_2 = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=620, y0=cactus_y)
+    # Obstacles: single cactus (x=250), flying pterodactyl (x=475), double cactus (x=675)
+    cactus_1 = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=250, y0=cactus_y)
+    cactus_2a = pixel_grid(CACTUS_PIXELS, t["muted"], px=c_px, x0=675, y0=cactus_y)
+    cactus_2b = pixel_grid(CACTUS_PIXELS, t["muted"], px=1.25, x0=685, y0=ground_y - 9 * 1.25 + 0.5)
 
-    # Smooth sampled parabolic jump curves centered directly over cactus 1 & 2
+    def ptero_svg(pattern: list[str], px: float, x0: float, y0: float) -> str:
+        rs = []
+        for r, row in enumerate(pattern):
+            for c, ch in enumerate(row):
+                if ch == "#":
+                    rs.append(f'<rect x="{x0 + c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{t["muted"]}"/>')
+                elif ch == "E":
+                    rs.append(f'<rect x="{x0 + c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{t["bg"]}"/>')
+        return f'<g shape-rendering="crispEdges">{"".join(rs)}</g>'
+
+    ptero_1 = ptero_svg(PTERO_A, px=1.55, x0=470, y0=50)
+    ptero_2 = ptero_svg(PTERO_B, px=1.55, x0=470, y0=50)
+    cloud_1 = pixel_grid(CLOUD_PIXELS, cloud_col, px=1.5, x0=130, y0=46)
+    cloud_2 = pixel_grid(CLOUD_PIXELS, cloud_col, px=1.3, x0=580, y0=42)
+
+    body_svg, legs_a, legs_b = trex_body_and_legs(t["accent"], "#ffffff", px=trex_px, y0=trex_y)
+
+    # Constant linear X: 24 -> 836 (dx=812px in 16s).
+    # Single cactus center = 253.75 -> trex center x = 242.7 -> t = (242.7-24)/812 = 26.93%
+    # Double cactus center = 683.1  -> trex center x = 672.1 -> t = (672.1-24)/812 = 79.82%
+    # Pterodactyl sits overhead at y=54..63.6 (flying 13.8px above standing T-Rex head!)
     def parabola_samples(t_mid: float, half_span: float, height: float) -> list[str]:
         pts = []
         for i in range(9):
@@ -806,11 +932,11 @@ def render_footer(theme: str) -> str:
             pts.append(f"{tp:.2f}% {{ transform: translateY({dy:.2f}px); }}")
         return pts
 
-    jump_kf = ["0%, 31.9% { transform: translateY(0px); }"]
-    jump_kf += parabola_samples(38.0, 6.0, 30.0)
-    jump_kf += ["44.1%, 66.4% { transform: translateY(0px); }"]
-    jump_kf += parabola_samples(72.5, 6.0, 30.0)
-    jump_kf += ["78.6%, 100% { transform: translateY(0px); }"]
+    jump_kf = ["0%, 20.9% { transform: translateY(0px); }"]
+    jump_kf += parabola_samples(26.93, 6.0, 30.0)
+    jump_kf += ["33.0%, 73.2% { transform: translateY(0px); }"]
+    jump_kf += parabola_samples(79.82, 6.6, 32.0)
+    jump_kf += ["86.5%, 100% { transform: translateY(0px); }"]
     jump_css = "\n    ".join(jump_kf)
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(alt)}">
@@ -824,6 +950,25 @@ def render_footer(theme: str) -> str:
   {SHARED_CSS}
   .dino-x {{ animation: dinoX 16s linear infinite; }}
   .dino-y {{ animation: dinoY 16s linear infinite; }}
+  .roam-bob {{ animation: roamBob 0.30s ease-in-out infinite; }}
+  .leg-a {{ animation: legA 0.22s steps(1) infinite; }}
+  .leg-b {{ animation: legB 0.22s steps(1) infinite; }}
+  .wing-a {{ animation: wingA 0.42s steps(1) infinite; }}
+  .wing-b {{ animation: wingB 0.42s steps(1) infinite; }}
+  .cloud-drift {{ animation: cloudDrift 28s linear infinite; }}
+  @keyframes roamBob {{
+    0%, 100% {{ transform: translateY(0px); }}
+    50% {{ transform: translateY(-1.8px); }}
+  }}
+  @keyframes legA {{ 0%, 49.9% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+  @keyframes legB {{ 0%, 49.9% {{ opacity: 0; }} 50%, 100% {{ opacity: 1; }} }}
+  @keyframes wingA {{ 0%, 49.9% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+  @keyframes wingB {{ 0%, 49.9% {{ opacity: 0; }} 50%, 100% {{ opacity: 1; }} }}
+  @keyframes cloudDrift {{
+    0% {{ transform: translateX(0px); }}
+    50% {{ transform: translateX(-28px); }}
+    100% {{ transform: translateX(0px); }}
+  }}
   @keyframes dinoX {{
     0%   {{ transform: translateX(24px); }}
     100% {{ transform: translateX(836px); }}
@@ -832,26 +977,39 @@ def render_footer(theme: str) -> str:
     {jump_css}
   }}
   @media (prefers-reduced-motion: reduce) {{
-    .dino-x {{ animation: none !important; transform: translateX(180px) !important; }}
-    .dino-y {{ animation: none !important; transform: translateY(0px) !important; }}
+    .dino-x {{ animation: none !important; transform: translateX(150px) !important; }}
+    .dino-y, .roam-bob, .cloud-drift {{ animation: none !important; transform: none !important; }}
+    .leg-a, .wing-a {{ animation: none !important; opacity: 1 !important; }}
+    .leg-b, .wing-b {{ animation: none !important; opacity: 0 !important; }}
   }}
   </style>
   <g class="f" style="animation-delay:4.20s">
     <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bar"]}" stroke="{t["border"]}"/>
     <g clip-path="url(#clip-foot)">
-      <rect class="p" x="22" y="21" width="7" height="7" rx="1.5" fill="{t["accent"]}"/>
+      <rect class="p" x="22" y="21" width="7" height="7" fill="{t["accent"]}" shape-rendering="crispEdges"/>
       <text x="38" y="29" class="s" font-size="14" font-weight="600" fill="{t["text"]}">Jeet Rathod</text>
       <text x="132" y="29" class="m" font-size="12" fill="{t["muted"]}">·  AI Engineer</text>
       <text x="{w - 22}" y="29" class="m" font-size="11.8" fill="{t["body"]}" text-anchor="end">{esc(EMAIL)}</text>
+      <text x="{w - 22}" y="52" class="m" font-size="9.5" fill="{t["dim"]}" text-anchor="end" letter-spacing="0.8">HI 00138</text>
 
-      <!-- Chrome-dino ground runner with exact parabolic jumps -->
+      <!-- Subtle clouds -->
+      <g class="cloud-drift">{cloud_1}{cloud_2}</g>
+
+      <!-- Chrome-dino ground track, cacti, flying pterodactyl, and running T-Rex -->
       <line x1="22" y1="{ground_y}" x2="{w - 22}" y2="{ground_y}" stroke="{ground}" stroke-width="1.4" opacity="0.65"/>
       {pebble_svg}
       {cactus_1}
-      {cactus_2}
+      {cactus_2a}
+      {cactus_2b}
+      <g class="wing-a">{ptero_1}</g>
+      <g class="wing-b">{ptero_2}</g>
       <g class="dino-x">
         <g class="dino-y">
-          {trex_sprite(t["accent"], "#ffffff", px=trex_px, x0=0, y0=trex_y)}
+          <g class="roam-bob">
+            {body_svg}
+            <g class="leg-a">{legs_a}</g>
+            <g class="leg-b">{legs_b}</g>
+          </g>
         </g>
       </g>
     </g>
@@ -870,8 +1028,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v9/{name}-dark.svg">'
-            f'<img src="assets/v9/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v10/{name}-dark.svg">'
+            f'<img src="assets/v10/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
