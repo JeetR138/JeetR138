@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v17"
+ASSETS = ROOT / "assets" / "v18"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -540,13 +540,6 @@ def render_hero(theme: str) -> str:
   .roam-bob {{ animation: roamBob 0.34s ease-in-out infinite; }}
   .leg-a {{ animation: legA 0.24s steps(1) infinite; }}
   .leg-b {{ animation: legB 0.24s steps(1) infinite; }}
-  .hero-wing-a {{ animation: legA 0.45s steps(1) infinite; }}
-  .hero-wing-b {{ animation: legB 0.45s steps(1) infinite; }}
-  .hero-cloud-drift {{ animation: heroCloud 30s ease-in-out infinite; }}
-  @keyframes heroCloud {{
-    0%, 100% {{ transform: translateX(0px); }}
-    50% {{ transform: translateX(-14px); }}
-  }}
   @keyframes roamBob {{
     0%, 100% {{ transform: translateY(0px); }}
     50% {{ transform: translateY(-2.0px); }}
@@ -594,7 +587,7 @@ def render_hero(theme: str) -> str:
   }}
   @media (prefers-reduced-motion: reduce) {{
     g, text, rect, line {{ animation: none !important; opacity: 1 !important; transform: none !important; }}
-    .leg-b, .hero-wing-b {{ opacity: 0 !important; }}
+    .leg-b {{ opacity: 0 !important; }}
     .roam-pos {{ transform: translate(374px, 230px) !important; }}
   }}
   </style>
@@ -1037,8 +1030,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v17/{name}-dark.svg">'
-            f'<img src="assets/v17/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v18/{name}-dark.svg">'
+            f'<img src="assets/v18/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
@@ -1069,7 +1062,7 @@ def build_readme() -> str:
         "</p>",
         "<p>",
         f'<a href="https://github.com/JeetR138/movie-recommender-system">{pic("small-movies", "49%", "Movie Recommender System: content-based top-5 recommendations using cosine similarity.")}</a>',
-        f'<a href="https://jeetr138.github.io/typing-test/">{pic("small-typing", "49%", "Typing Test: sentence-based typing speed test with live WPM and accuracy.")}</a>',
+        f'<a href="https://github.com/JeetR138/typing-test">{pic("small-typing", "49%", "Typing Test: sentence-based typing speed test with live WPM and accuracy.")}</a>',
         "</p>",
         "",
         pic("section-stack", "100%", "stack — tools & capabilities"),
@@ -1135,7 +1128,7 @@ def main() -> None:
         ("small-inventory", "Smart Inventory Forecast", "Forecasts product demand from historical sales data.", "python · scikit-learn · pandas · joblib", "★ 1", 2.45),
         ("small-summary", "Auto Summary Teller", "Lightweight summarization web app built with Streamlit.", "python · streamlit", "★ 1", 2.75),
         ("small-movies", "Movie Recommender", "Content-based top-5 recommendations using cosine similarity.", "python · pandas", "★ 2", 3.05),
-        ("small-typing", "Typing Test", "Sentence-based typing test tracking live WPM and accuracy.", "html · css · javascript", "live demo ↗", 3.35),
+        ("small-typing", "Typing Test", "Sentence-based typing test tracking live WPM and accuracy.", "html · css · javascript", "★ 2", 3.35),
     ]
     for name, title, desc, stack, extra, delay in small:
         write_pair(

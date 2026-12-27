@@ -69,13 +69,6 @@
   .roam-bob { animation: roamBob 0.34s ease-in-out infinite; }
   .leg-a { animation: legA 0.24s steps(1) infinite; }
   .leg-b { animation: legB 0.24s steps(1) infinite; }
-  .hero-wing-a { animation: legA 0.45s steps(1) infinite; }
-  .hero-wing-b { animation: legB 0.45s steps(1) infinite; }
-  .hero-cloud-drift { animation: heroCloud 30s ease-in-out infinite; }
-  @keyframes heroCloud {
-    0%, 100% { transform: translateX(0px); }
-    50% { transform: translateX(-14px); }
-  }
   @keyframes roamBob {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-2.0px); }
@@ -123,7 +116,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     g, text, rect, line { animation: none !important; opacity: 1 !important; transform: none !important; }
-    .leg-b, .hero-wing-b { opacity: 0 !important; }
+    .leg-b { opacity: 0 !important; }
     .roam-pos { transform: translate(374px, 230px) !important; }
   }
   </style>

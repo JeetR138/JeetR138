@@ -23,8 +23,8 @@
     <rect x="0.5" y="0.5" width="433" height="101" rx="10" fill="#0e1116" stroke="#262c36"/>
     <g class="fs" style="animation-delay:3.53s">
       <text x="22" y="34" class="s" font-size="15.5" font-weight="650" fill="#e6eaf0">Typing Test</text>
-      
-      <text x="414" y="33" class="m" font-size="11" fill="#f97932" text-anchor="end">live demo ↗</text>
+      <g shape-rendering="crispEdges"><rect x="398.10" y="25.50" width="1.55" height="1.55" fill="#f97932"/><rect x="396.55" y="27.05" width="1.55" height="1.55" fill="#f97932"/><rect x="398.10" y="27.05" width="1.55" height="1.55" fill="#f97932"/><rect x="399.65" y="27.05" width="1.55" height="1.55" fill="#f97932"/><rect x="395.00" y="28.60" width="1.55" height="1.55" fill="#f97932"/><rect x="396.55" y="28.60" width="1.55" height="1.55" fill="#f97932"/><rect x="398.10" y="28.60" width="1.55" height="1.55" fill="#f97932"/><rect x="399.65" y="28.60" width="1.55" height="1.55" fill="#f97932"/><rect x="401.20" y="28.60" width="1.55" height="1.55" fill="#f97932"/><rect x="396.55" y="30.15" width="1.55" height="1.55" fill="#f97932"/><rect x="398.10" y="30.15" width="1.55" height="1.55" fill="#f97932"/><rect x="399.65" y="30.15" width="1.55" height="1.55" fill="#f97932"/><rect x="395.00" y="31.70" width="1.55" height="1.55" fill="#f97932"/><rect x="401.20" y="31.70" width="1.55" height="1.55" fill="#f97932"/></g>
+      <text x="414" y="33" class="m" font-size="11" fill="#f97932" text-anchor="end">2</text>
     </g>
     <g class="fs" style="animation-delay:3.69s">
       <text x="22" y="57" class="s" font-size="13" fill="#b8c0cc">Sentence-based typing test tracking live WPM and accuracy.</text>
