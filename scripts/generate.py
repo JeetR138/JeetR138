@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v16"
+ASSETS = ROOT / "assets" / "v17"
 
 # Refined modern-pixel bitmap font (8 rows tall, crisp proportions — clean, not chunky)
 PIXEL_FONT: dict[str, list[str]] = {
@@ -612,17 +612,6 @@ def render_hero(theme: str) -> str:
 
   <!-- Left: slow, noticeable typing + playful pixel T-Rex -->
   {name_svg}
-  <!-- Calm pixel sky: 7 soft drifting pixel clouds evenly scattered behind content -->
-  <g class="hero-cloud-drift" opacity="0.82">
-    {pixel_grid(CLOUD_PIXELS, "#222933" if theme == "dark" else "#dfe5ec", px=1.1, x0=56, y0=48)}
-    {pixel_grid(CLOUD_PIXELS, "#222933" if theme == "dark" else "#dfe5ec", px=1.15, x0=376, y0=58)}
-    {pixel_grid(CLOUD_PIXELS, "#222933" if theme == "dark" else "#dfe5ec", px=1.05, x0=248, y0=128)}
-    {pixel_grid(CLOUD_PIXELS, "#222933" if theme == "dark" else "#dfe5ec", px=1.1, x0=448, y0=176)}
-    {pixel_grid(CLOUD_PIXELS, "#222933" if theme == "dark" else "#dfe5ec", px=1.15, x0=616, y0=44)}
-    {pixel_grid(CLOUD_PIXELS, "#222933" if theme == "dark" else "#dfe5ec", px=1.05, x0=812, y0=132)}
-    {pixel_grid(CLOUD_PIXELS, "#222933" if theme == "dark" else "#dfe5ec", px=1.0, x0=782, y0=234)}
-  </g>
-
   <!-- Tiny living exact-avatar pixel T-Rex with real 2-frame running legs + bounce -->
   <g class="roam-pos">
     <g class="roam-flip">
@@ -1048,8 +1037,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v16/{name}-dark.svg">'
-            f'<img src="assets/v16/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v17/{name}-dark.svg">'
+            f'<img src="assets/v17/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
