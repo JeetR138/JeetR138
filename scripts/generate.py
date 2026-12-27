@@ -14,7 +14,65 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets" / "v4"
+ASSETS = ROOT / "assets" / "v5"
+
+# Crisp 8x8 pixel section icons matching the T-Rex visual language
+PIXEL_ICONS = {
+    "folder": [
+        "###     ",
+        "########",
+        "#      #",
+        "#      #",
+        "#      #",
+        "#      #",
+        "########",
+        "        ",
+    ],
+    "flask": [
+        "  ####  ",
+        "   ##   ",
+        "   ##   ",
+        "  #  #  ",
+        " #    # ",
+        " ###### ",
+        "########",
+        "        ",
+    ],
+    "layers": [
+        "   ##   ",
+        " ###### ",
+        "##    ##",
+        " ###### ",
+        "## ## ##",
+        " ###### ",
+        "   ##   ",
+        "        ",
+    ],
+}
+
+# Crisp tiny pixel cactus for Chrome-dino footer runner
+CACTUS_PIXELS = [
+    "  #  ",
+    "  #  ",
+    "# #  ",
+    "# # #",
+    "### #",
+    "  ###",
+    "  #  ",
+    "  #  ",
+    "  #  ",
+]
+
+
+def pixel_grid(pattern: list[str], color: str, px: float, x0: float, y0: float) -> str:
+    rects = []
+    for r, row in enumerate(pattern):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                rects.append(
+                    f'<rect x="{x0 + c * px:.2f}" y="{y0 + r * px:.2f}" width="{px:.2f}" height="{px:.2f}" fill="{color}"/>'
+                )
+    return f'<g shape-rendering="crispEdges">{"".join(rects)}</g>'
 
 # Crisp 16x15 pixel T-Rex silhouette facing right (matching avatar)
 TREX_PIXELS = [
@@ -360,18 +418,20 @@ def render_link(theme: str, label: str, text: str, icon: str, delay: float = 0.0
 '''
 
 
-def render_section(theme: str, label: str, note: str, delay: float = 0.0) -> str:
+def render_section(theme: str, label: str, note: str, delay: float = 0.0, icon: str = "folder") -> str:
     t = THEMES[theme]
     w, h = 880, 36
-    note_x = 18 + len(label) * 8.6 + 14
+    note_x = 24 + len(label) * 8.6 + 14
+    pat = PIXEL_ICONS.get(icon, PIXEL_ICONS["folder"])
+    icon_svg = pixel_grid(pat, t["accent"], px=1.8, x0=0, y0=12)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)} {esc(note)}">
   <title>{esc(label)} — {esc(note)}</title>
   <style>
   {SHARED_CSS}
   </style>
   <g class="f" style="animation-delay:{delay:.2f}s">
-    <rect x="0" y="13" width="6" height="10" rx="1.5" fill="{t["accent"]}"/>
-    <text x="16" y="22.5" class="m" font-size="13.5" font-weight="600" fill="{t["text"]}">{esc(label)}</text>
+    {icon_svg}
+    <text x="22" y="22.5" class="m" font-size="13.5" font-weight="600" fill="{t["text"]}">{esc(label)}</text>
     <text x="{note_x:.1f}" y="22.5" class="m" font-size="13" fill="{t["muted"]}"># {esc(note)}</text>
   </g>
 </svg>
@@ -388,15 +448,39 @@ def render_card(
     right_label: str = "repo",
     delay: float = 0.0,
     pulse_delay: float = 0.0,
+    pipeline: list[str] | None = None,
 ) -> str:
     t = THEMES[theme]
-    w, h = 434, 218
+    w, h = 434, 246
     alt = f"{title} ({subtitle}): {' '.join(lines)} Stack: {stack}."
     desc_svg = "\n  ".join(
         f'<g class="fs" style="animation-delay:{delay + 0.55 + i * 0.14:.2f}s">'
-        f'<text x="24" y="{120 + i * 20}" class="s" font-size="13.8" fill="{t["body"]}">{esc(ln)}</text></g>'
+        f'<text x="24" y="{118 + i * 19}" class="s" font-size="13.5" fill="{t["body"]}">{esc(ln)}</text></g>'
         for i, ln in enumerate(lines)
     )
+
+    pipe_svg = ""
+    if pipeline:
+        px = 24.0
+        py = 171
+        parts = []
+        for idx, step in enumerate(pipeline):
+            sw = len(step) * 6.4 + 16
+            parts.append(
+                f'<rect x="{px:.1f}" y="{py}" width="{sw:.1f}" height="21" rx="4.5" '
+                f'fill="{t["bar"]}" stroke="{t["border"]}" stroke-width="0.9"/>'
+                f'<text x="{px + sw / 2:.1f}" y="{py + 14}" class="m" font-size="9.8" '
+                f'fill="{t["text"]}" text-anchor="middle">{esc(step)}</text>'
+            )
+            px += sw
+            if idx < len(pipeline) - 1:
+                parts.append(
+                    f'<text x="{px + 9:.1f}" y="{py + 14}" class="m" font-size="10.5" '
+                    f'fill="{t["accent"]}" text-anchor="middle">→</text>'
+                )
+                px += 18
+        pipe_svg = f'<g class="fs" style="animation-delay:{delay + 0.88:.2f}s">{"".join(parts)}</g>'
+
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(alt)}">
   <title>{esc(alt)}</title>
   <style>
@@ -412,17 +496,19 @@ def render_card(
     <path d="M{w - 23} 20.5 L{w - 16.5} 14 M{w - 21.5} 14 H{w - 16.5} V19" fill="none" stroke="{t["muted"]}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 
     <g class="fs" style="animation-delay:{delay + 0.22:.2f}s">
-      <text x="24" y="70" class="s" font-size="20.5" font-weight="700" fill="{t["text"]}" letter-spacing="-0.3">{esc(title)}</text>
+      <text x="24" y="69" class="s" font-size="20.5" font-weight="700" fill="{t["text"]}" letter-spacing="-0.3">{esc(title)}</text>
     </g>
     <g class="fs" style="animation-delay:{delay + 0.38:.2f}s">
-      <text x="24" y="92" class="m" font-size="11.5" fill="{t["accent"]}">{esc(subtitle)}</text>
+      <text x="24" y="90" class="m" font-size="11.5" fill="{t["accent"]}">{esc(subtitle)}</text>
     </g>
 
     {desc_svg}
 
-    <line class="draw" style="animation-delay:{delay + 0.85:.2f}s" x1="24" y1="176" x2="{w - 24}" y2="176" stroke="{t["rule"]}"/>
-    <g class="fs" style="animation-delay:{delay + 1.00:.2f}s">
-      <text x="24" y="198" class="m" font-size="11" fill="{t["muted"]}">{esc(stack)}</text>
+    {pipe_svg}
+
+    <line class="draw" style="animation-delay:{delay + 1.00:.2f}s" x1="24" y1="206" x2="{w - 24}" y2="206" stroke="{t["rule"]}"/>
+    <g class="fs" style="animation-delay:{delay + 1.12:.2f}s">
+      <text x="24" y="227" class="m" font-size="11" fill="{t["muted"]}">{esc(stack)}</text>
     </g>
   </g>
 </svg>
@@ -548,30 +634,58 @@ def render_stack(theme: str) -> str:
 
 def render_footer(theme: str) -> str:
     t = THEMES[theme]
-    w, h = 880, 60
+    w, h = 880, 92
     alt = f"Jeet Rathod — AI Engineer. {EMAIL}."
+    ground = "#5c4a3e" if theme == "dark" else "#a8988d"
+    pebbles = [(64, 79, 18), (168, 82, 10), (290, 79, 24), (482, 82, 14), (602, 79, 20), (776, 82, 12)]
+    pebble_svg = "".join(
+        f'<rect x="{px}" y="{py}" width="{pw}" height="2" rx="0.5" fill="{ground}" opacity="0.55"/>'
+        for px, py, pw in pebbles
+    )
+    cactus_1 = pixel_grid(CACTUS_PIXELS, t["muted"], px=1.8, x0=360, y0=58.5)
+    cactus_2 = pixel_grid(CACTUS_PIXELS, t["muted"], px=1.8, x0=640, y0=58.5)
+    trex_y = 74.5 - 15 * 1.35 + 1.0
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(alt)}">
   <title>{esc(alt)}</title>
+  <defs>
+    <clipPath id="clip-foot">
+      <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10"/>
+    </clipPath>
+  </defs>
   <style>
   {SHARED_CSS}
-  .trex-foot {{ animation: trexFoot 10s ease-in-out infinite; }}
-  @keyframes trexFoot {{
-    0%, 28% {{ transform: translateY(0px); }}
-    31% {{ transform: translateY(-4.5px); }}
-    34%, 74% {{ transform: translateY(0px); }}
-    77% {{ transform: translateY(-4.5px); }}
-    80%, 100% {{ transform: translateY(0px); }}
+  .dino-run {{ animation: dinoRun 20s linear infinite; }}
+  @keyframes dinoRun {{
+    0%   {{ transform: translate(24px, 0px); }}
+    36%  {{ transform: translate(334px, 0px); }}
+    40%  {{ transform: translate(365px, -18px); }}
+    44%  {{ transform: translate(396px, 0px); }}
+    70%  {{ transform: translate(614px, 0px); }}
+    74%  {{ transform: translate(645px, -18px); }}
+    78%  {{ transform: translate(676px, 0px); }}
+    100% {{ transform: translate(836px, 0px); }}
   }}
-  @media (prefers-reduced-motion: reduce) {{ .trex-foot {{ animation: none !important; }} }}
+  @media (prefers-reduced-motion: reduce) {{
+    .dino-run {{ animation: none !important; transform: translate(120px, 0px) !important; }}
+  }}
   </style>
-  <g class="f" style="animation-delay:4.80s">
+  <g class="f" style="animation-delay:4.20s">
     <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["bar"]}" stroke="{t["border"]}"/>
-    <g class="trex-foot">
-      {trex_sprite(t["accent"], "#ffffff", px=1.35, x0=19, y0=20)}
+    <g clip-path="url(#clip-foot)">
+      <rect class="p" x="22" y="24" width="7" height="7" rx="1.5" fill="{t["accent"]}"/>
+      <text x="38" y="32" class="s" font-size="14" font-weight="600" fill="{t["text"]}">Jeet Rathod</text>
+      <text x="132" y="32" class="m" font-size="12" fill="{t["muted"]}">·  AI Engineer</text>
+      <text x="{w - 22}" y="32" class="m" font-size="11.8" fill="{t["body"]}" text-anchor="end">{esc(EMAIL)}</text>
+
+      <!-- Subtle Chrome-dino ground runner -->
+      <line x1="22" y1="74.5" x2="{w - 22}" y2="74.5" stroke="{ground}" stroke-width="1.4" opacity="0.65"/>
+      {pebble_svg}
+      {cactus_1}
+      {cactus_2}
+      <g class="dino-run">
+        {trex_sprite(t["accent"], "#ffffff", px=1.35, x0=0, y0=trex_y)}
+      </g>
     </g>
-    <text x="50" y="34" class="s" font-size="14" font-weight="600" fill="{t["text"]}">Jeet Rathod</text>
-    <text x="144" y="34" class="m" font-size="12" fill="{t["muted"]}">·  AI Engineer</text>
-    <text x="{w - 22}" y="34" class="m" font-size="11.8" fill="{t["body"]}" text-anchor="end">{esc(EMAIL)}</text>
   </g>
 </svg>
 '''
@@ -587,8 +701,8 @@ def build_readme() -> str:
         size_attr = f'width="{width}"' if width else f'height="{height}"'
         return (
             f'<picture>'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v4/{name}-dark.svg">'
-            f'<img src="assets/v4/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/v5/{name}-dark.svg">'
+            f'<img src="assets/v5/{name}-light.svg" {size_attr} alt="{esc(alt)}">'
             f'</picture>'
         )
 
@@ -640,9 +754,9 @@ def main() -> None:
     write_pair("link-linkedin", lambda th: render_link(th, "LinkedIn", "linkedin", "linkedin", delay=0.75))
     write_pair("link-email", lambda th: render_link(th, EMAIL, EMAIL, "email", delay=1.05))
 
-    write_pair("section-projects", lambda th: render_section(th, "projects", "selected work", delay=1.05))
-    write_pair("section-more", lambda th: render_section(th, "more builds", "earlier & smaller repos", delay=2.25))
-    write_pair("section-stack", lambda th: render_section(th, "stack", "tools & capabilities", delay=3.05))
+    write_pair("section-projects", lambda th: render_section(th, "projects", "selected work", delay=1.05, icon="folder"))
+    write_pair("section-more", lambda th: render_section(th, "more builds", "earlier & smaller repos", delay=2.25, icon="flask"))
+    write_pair("section-stack", lambda th: render_section(th, "stack", "tools & capabilities", delay=3.05, icon="layers"))
 
     cards = [
         (
@@ -650,35 +764,35 @@ def main() -> None:
             "lecture notes · quizzes · analytics",
             ["Records lectures, transcribes audio with Whisper,", "and generates tiered notes, flashcards, MCQs,", "plus a built-in AI doubt solver."],
             "react 19 · node · groq · sqlite",
-            "★ 3", 1.25, 0.0,
+            "★ 3", 1.25, 0.0, ["audio", "whisper", "notes · quiz"],
         ),
         (
             "card-accounting", "Smart_Accounting", "Smart Accounting",
             "workflow automation · llm",
             ["Multi-tenant FastAPI backend that parses PDF and", "Excel bank statements, classifies entries with", "Claude, and automates Zoho Books posting."],
             "python · fastapi · claude · mysql · docker",
-            "★ 3", 1.60, 0.65,
+            "★ 3", 1.60, 0.65, ["pdf/xlsx", "claude", "zoho books"],
         ),
         (
             "card-bottles", "beverage-bottle-detection-model", "Bottle Detection",
             "retail vision · yolov8n",
             ["Retail shelf monitoring model using YOLOv8n", "trained across 73 beverage-bottle classes and", "5,000+ labeled images with checkpoints."],
             "yolov8n · python · jupyter",
-            "★ 1", 1.95, 1.30,
+            "★ 1", 1.95, 1.30, ["image", "yolov8n", "73 classes"],
         ),
         (
             "card-flappy", "flappy-bird-ai", "Flappy Bird AI",
             "neuroevolution · neat",
             ["Flappy Bird wired up to NEAT. Birds start with", "zero knowledge and evolve stronger neural", "network policies each generation."],
             "python · neat · pygame",
-            "★ 2", 2.30, 1.95,
+            "★ 2", 2.30, 1.95, ["state", "neat", "evolve"],
         ),
     ]
-    for name, repo, title, sub, lines, stack, rlabel, delay, pdelay in cards:
+    for name, repo, title, sub, lines, stack, rlabel, delay, pdelay, pipe in cards:
         write_pair(
             name,
-            lambda th, rp=repo, ti=title, sb=sub, ls=lines, st=stack, rl=rlabel, dl=delay, pd=pdelay:
-                render_card(th, rp, ti, sb, ls, st, rl, dl, pd),
+            lambda th, rp=repo, ti=title, sb=sub, ls=lines, st=stack, rl=rlabel, dl=delay, pd=pdelay, pp=pipe:
+                render_card(th, rp, ti, sb, ls, st, rl, dl, pd, pp),
         )
 
     small = [
