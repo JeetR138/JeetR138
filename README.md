@@ -31,4 +31,8 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/v2/stack-dark.svg"><img src="assets/v2/stack-light.svg" width="100%" alt="Technical stack in stack.toml."></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/v3/section-activity-dark.svg"><img src="assets/v3/section-activity-light.svg" width="100%" alt="activity — contributions"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/v3/activity-dark.svg"><img src="assets/v3/activity-light.svg" width="100%" alt="Contribution activity heatmap with orange pixel T-Rex runner."></picture>
+
 <a href="mailto:jeet.khimchand.rathod@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/v2/footer-dark.svg"><img src="assets/v2/footer-light.svg" width="100%" alt="Jeet Rathod — AI Engineer — jeet.khimchand.rathod@gmail.com"></picture></a>

@@ -567,15 +567,18 @@ def build_readme() -> str:
         "",
         pic("stack", "100%", "Technical stack in stack.toml."),
         "",
+        '<picture><source media="(prefers-color-scheme: dark)" srcset="assets/v3/section-activity-dark.svg"><img src="assets/v3/section-activity-light.svg" width="100%" alt="activity — contributions"></picture>',
+        "",
+        '<picture><source media="(prefers-color-scheme: dark)" srcset="assets/v3/activity-dark.svg"><img src="assets/v3/activity-light.svg" width="100%" alt="Contribution activity heatmap with orange pixel T-Rex runner."></picture>',
+        "",
         f'<a href="mailto:{EMAIL}">{pic("footer", "100%", f"Jeet Rathod — AI Engineer — {EMAIL}")}</a>',
         "",
     ])
 
 
 def main() -> None:
-    assets_root = ROOT / "assets"
-    if assets_root.exists():
-        shutil.rmtree(assets_root)
+    if ASSETS.exists():
+        shutil.rmtree(ASSETS)
     ASSETS.mkdir(parents=True, exist_ok=True)
 
     write_pair("hero", render_hero)
